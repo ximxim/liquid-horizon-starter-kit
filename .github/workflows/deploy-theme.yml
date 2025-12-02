@@ -35,6 +35,7 @@ jobs:
         run: |
           shopify theme push \
             --live \
+            --allow-live \
             --force \
             --json \
             --store ${{ secrets.SHOPIFY_FLAG_STORE }} \
