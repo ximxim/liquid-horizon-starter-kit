@@ -1,0 +1,48 @@
+/**
+ * Shared CSS Variables for Lit Components
+ * 
+ * These CSS custom properties pierce Shadow DOM boundaries,
+ * allowing Lit components to inherit theme styles.
+ * 
+ * Note: The Horizon theme already defines many CSS variables in
+ * snippets/theme-styles-variables.liquid. These additional variables
+ * are for new Lit components and supplement the existing theme variables.
+ */
+
+:root {
+  // ============================================
+  // Component-specific variables
+  // These can be overridden by Liquid theme settings
+  // ============================================
+
+  // Button styles for Lit components
+  --lit-btn-primary-bg: var(--color-button, rgb(0, 0, 0));
+  --lit-btn-primary-text: var(--color-button-text, rgb(255, 255, 255));
+  --lit-btn-padding: 0.75rem 1.5rem;
+  --lit-btn-radius: var(--buttons-radius, 4px);
+
+  // Card styles for Lit components
+  --lit-card-bg: rgb(var(--color-background, 255, 255, 255));
+  --lit-card-padding: var(--spacing-md, 1.5rem);
+  --lit-card-radius: var(--media-radius, 8px);
+  --lit-card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+  // Spacing scale (supplements existing theme spacing)
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+
+  // Typography scale for Lit components
+  --lit-font-size-sm: 0.875rem;
+  --lit-font-size-base: 1rem;
+  --lit-font-size-lg: 1.25rem;
+  --lit-font-size-xl: 1.5rem;
+
+  // Transitions
+  --lit-transition-fast: 150ms ease;
+  --lit-transition-normal: 250ms ease;
+  --lit-transition-slow: 350ms ease;
+}
+

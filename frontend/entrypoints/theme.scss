@@ -1,0 +1,18 @@
+/**
+ * Main Styles Entry Point
+ * 
+ * This file imports shared styles and CSS custom properties.
+ * Component-specific styles should be defined within their Lit components.
+ */
+
+@import '../styles/variables';
+
+// Add any global styles for Lit components here
+// These styles will be in the light DOM, not inside Shadow DOM
+
+// Example: Style the host element of custom components from outside
+example-counter {
+  display: block;
+  margin: var(--spacing-md, 1.5rem) 0;
+}
+

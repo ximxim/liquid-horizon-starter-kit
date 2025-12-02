@@ -27,6 +27,9 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-schemes' -%}
 
+    {%- comment -%} Vite CSS Entry Point - Loads compiled styles from frontend/entrypoints/theme.scss {%- endcomment -%}
+    {% render 'vite-tag', entry: 'theme.scss' %}
+
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
     {% endif %}
@@ -65,5 +68,8 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+
+    {%- comment -%} Vite JavaScript Entry Point - Loads compiled Lit components from frontend/entrypoints/theme.ts {%- endcomment -%}
+    {% render 'vite-tag', entry: 'theme.ts' %}
   </body>
 </html>

@@ -1,0 +1,31 @@
+{
+  "name": "horizon-theme-modernized",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm-run-all --parallel vite:dev shopify:dev",
+    "build": "vite build",
+    "deploy": "npm run build && shopify theme push",
+    "vite:dev": "vite",
+    "vite:build": "vite build",
+    "shopify:dev": "shopify theme dev",
+    "shopify:push": "shopify theme push",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage",
+    "lint": "shopify theme check"
+  },
+  "devDependencies": {
+    "@shopify/theme-check": "^2.0.0",
+    "happy-dom": "^15.0.0",
+    "lit": "^3.1.0",
+    "npm-run-all": "^4.1.5",
+    "sass": "^1.77.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.0.0",
+    "vite-plugin-shopify": "^3.0.0",
+    "vitest": "^2.0.0"
+  }
+}
+
