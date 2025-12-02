@@ -5,7 +5,7 @@
  * Component-specific styles should be defined within their Lit components.
  */
 
-@import '../styles/variables';
+@use '../styles/variables';
 
 // Add any global styles for Lit components here
 // These styles will be in the light DOM, not inside Shadow DOM

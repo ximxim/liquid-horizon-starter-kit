@@ -458,6 +458,19 @@
       style="{% render 'layout-panel-style', settings: section.settings %}"
     >
       {% content_for 'blocks' %}
+
+      {%- comment -%}
+        Example Lit Web Component - demonstrates Vite + Lit integration
+        This counter component is built with Lit and compiled by Vite.
+        It uses CSS custom properties to inherit theme styles.
+      {%- endcomment -%}
+        <div class="hero__example-counter">
+          <example-counter
+            count="{{ section.settings.counter_initial_value }}"
+            label="{{ section.settings.counter_label }}"
+            step="{{ section.settings.counter_step }}"
+          ></example-counter>
+        </div>
     </div>
   </div>
 </div>
@@ -680,6 +693,22 @@
         left: auto;
       }
     }
+  }
+
+  /* Example Lit Counter Component Styles */
+  .hero__example-counter {
+    position: relative;
+    z-index: var(--layer-flat);
+    pointer-events: auto;
+    margin-top: var(--spacing-md, 1.5rem);
+  }
+
+  .hero__example-counter example-counter {
+    /* Override component styles for hero context */
+    --lit-card-bg: rgb(var(--color-background) / 0.95);
+    --lit-card-shadow: 0 4px 20px rgb(0 0 0 / 0.15);
+    --lit-card-radius: 12px;
+    --lit-card-padding: 1.5rem 2rem;
   }
 {% endstylesheet %}
 
@@ -1141,6 +1170,38 @@
       "unit": "%",
       "default": 75,
       "visible_if": "{{ section.settings.blurred_reflection and section.settings.media_type_1 != 'video' or section.settings.media_type_2 != 'video' }}"
+    },
+    {
+      "type": "header",
+      "content": "Example Counter (Lit Component)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_example_counter",
+      "label": "Show example counter",
+      "default": true,
+      "info": "Demonstrates Vite + Lit web component integration"
+    },
+    {
+      "type": "text",
+      "id": "counter_label",
+      "label": "Counter label",
+      "default": "Interactive Counter",
+      "visible_if": "{{ section.settings.show_example_counter }}"
+    },
+    {
+      "type": "number",
+      "id": "counter_initial_value",
+      "label": "Initial value",
+      "default": 0,
+      "visible_if": "{{ section.settings.show_example_counter }}"
+    },
+    {
+      "type": "number",
+      "id": "counter_step",
+      "label": "Step value",
+      "default": 1,
+      "visible_if": "{{ section.settings.show_example_counter }}"
     },
     {
       "type": "header",

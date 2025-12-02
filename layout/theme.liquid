@@ -28,7 +28,7 @@
     {%- render 'color-schemes' -%}
 
     {%- comment -%} Vite CSS Entry Point - Loads compiled styles from frontend/entrypoints/theme.scss {%- endcomment -%}
-    {% render 'vite-tag', entry: 'theme.scss' %}
+    {% render 'vite-tag' with 'theme.scss' %}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -70,6 +70,6 @@
     {% endif %}
 
     {%- comment -%} Vite JavaScript Entry Point - Loads compiled Lit components from frontend/entrypoints/theme.ts {%- endcomment -%}
-    {% render 'vite-tag', entry: 'theme.ts' %}
+    {% render 'vite-tag' with 'theme.ts' %}
   </body>
 </html>

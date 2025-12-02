@@ -1,6 +1,7 @@
 {% doc %}
-  Composable artist card block that accepts nested blocks.
-  Merchants can reorder, add, or remove avatar, title, and description blocks.
+  Artist card block using Lit web component.
+  Renders artist information with customizable layout and appearance.
+  Supports nested blocks via slots for additional content.
 
   @example
   {% content_for 'block', type: 'artist-card', id: 'artist-card' %}
@@ -12,40 +13,49 @@
   unless artist
     break
   endunless
+
+  # Extract artist data for web component attributes
+  assign artist_name = artist.system.title | default: artist.title | escape
+  assign artist_description = artist.description | default: '' | escape
+  assign avatar_url = ''
+  if artist.avatar.value
+    assign avatar_url = artist.avatar.value | image_url: width: block.settings.avatar_size | times: 2
+  endif
 %}
 
-<article
-  class="artist-card-block artist-card-block--{{ block.settings.layout }}"
+<artist-card
+  layout="{{ block.settings.layout }}"
+  artist-name="{{ artist_name }}"
+  artist-description="{{ artist_description }}"
+  avatar-url="{{ avatar_url }}"
+  avatar-size="{{ block.settings.avatar_size }}"
+  gap="{{ block.settings.gap }}"
+  {% unless block.settings.show_avatar %}show-avatar="false"{% endunless %}
+  {% unless block.settings.show_description %}show-description="false"{% endunless %}
+  class="artist-card-block"
   style="
-    --card-gap: {{ block.settings.gap }}px;
     --card-background: {{ block.settings.background_color }};
     --card-border-radius: {{ block.settings.corner_radius }}px;
     {% render 'spacing-style', settings: block.settings %}
   "
   {{ block.shopify_attributes }}
 >
+  {%- comment -%}
+    Nested blocks render via slot for additional customization.
+    Merchants can add custom content blocks here.
+  {%- endcomment -%}
   {% content_for 'blocks' %}
-</article>
+</artist-card>
 
 {% stylesheet %}
-  .artist-card-block {
-    display: flex;
-    gap: var(--card-gap, 16px);
-    background-color: var(--card-background, transparent);
-    border-radius: var(--card-border-radius, 0);
+  /* Light DOM styles for the artist-card web component */
+  artist-card.artist-card-block {
+    --card-background: transparent;
+    --card-border-radius: 0;
   }
 
-  .artist-card-block--horizontal {
-    flex-direction: row;
-    align-items: flex-start;
-  }
-
-  .artist-card-block--vertical {
-    flex-direction: column;
-  }
-
-  .artist-card-block[style*="background-color"]:not([style*="transparent"]) {
-    padding: var(--padding-lg, 16px);
+  artist-card.artist-card-block[style*="background-color"]:not([style*="transparent"]) {
+    padding: var(--spacing-md, 16px);
   }
 {% endstylesheet %}
 
@@ -55,13 +65,7 @@
   "tag": null,
   "blocks": [
     {
-      "type": "artist-avatar"
-    },
-    {
-      "type": "artist-title"
-    },
-    {
-      "type": "artist-description"
+      "type": "@theme"
     }
   ],
   "settings": [
@@ -94,6 +98,37 @@
       "step": 4,
       "unit": "px",
       "default": 24
+    },
+    {
+      "type": "header",
+      "content": "t:content.avatar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_avatar",
+      "label": "t:settings.show_avatar",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "avatar_size",
+      "label": "t:settings.avatar_size",
+      "min": 40,
+      "max": 200,
+      "step": 8,
+      "unit": "px",
+      "default": 80,
+      "visible_if": "{{ block.settings.show_avatar }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:settings.show_description",
+      "default": true
     },
     {
       "type": "header",
@@ -145,17 +180,10 @@
     {
       "name": "t:names.artist_card",
       "category": "t:categories.artist",
-      "blocks": [
-        {
-          "type": "artist-avatar"
-        },
-        {
-          "type": "artist-title"
-        },
-        {
-          "type": "artist-description"
-        }
-      ]
+      "settings": {
+        "show_avatar": true,
+        "show_description": true
+      }
     }
   ]
 }

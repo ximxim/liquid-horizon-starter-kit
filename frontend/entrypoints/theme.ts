@@ -7,6 +7,7 @@
 
 // Import all Lit components for side-effect registration
 import '../components/example-counter';
+import '../components/artist-card';
 
 // Global initialization
 console.log('Horizon theme with modern Vite + Lit tooling loaded');
