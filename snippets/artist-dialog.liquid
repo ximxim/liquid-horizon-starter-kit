@@ -1,0 +1,141 @@
+{% doc %}
+  Renders a dialog modal for displaying artist information.
+  Uses the theme's dialog component pattern.
+
+  @param {metaobject} artist - The artist metaobject
+  @param {string} dialog_id - Unique ID for the dialog element
+  @param {string} [avatar_size] - Avatar size in dialog. Default: 'large'
+  @param {string} [avatar_shape] - Avatar shape in dialog. Default: 'round'
+
+  @example
+  {% render 'artist-dialog', artist: artist, dialog_id: 'ArtistDialog-123' %}
+{% enddoc %}
+
+{% liquid
+  assign avatar_size = avatar_size | default: 'large'
+  assign avatar_shape = avatar_shape | default: 'round'
+
+  unless artist and dialog_id
+    break
+  endunless
+%}
+
+<dialog-component id="{{ dialog_id }}">
+  <dialog
+    class="artist-dialog dialog-modal color-{{ settings.popover_color_scheme }}"
+    ref="dialog"
+  >
+    <button
+      ref="closeButton"
+      on:click="/closeDialog"
+      class="button button-unstyled close-button artist-dialog__close"
+      aria-label="{{ 'accessibility.close_dialog' | t }}"
+    >
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+
+    <div class="artist-dialog__content">
+      {% render 'artist-card',
+        artist: artist,
+        show_avatar: true,
+        show_title: true,
+        show_description: true,
+        avatar_size: avatar_size,
+        avatar_shape: avatar_shape,
+        show_featured_badge: true
+      %}
+
+      {% if artist.system.url != blank %}
+        <div class="artist-dialog__actions">
+          <a href="{{ artist.system.url }}" class="artist-dialog__link button button--secondary">
+            {{ 'artists.view_profile' | t }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </dialog>
+</dialog-component>
+
+{% stylesheet %}
+  .artist-dialog {
+    padding: 0;
+    border: var(--style-border-popover);
+    border-radius: var(--style-border-radius-popover, 12px);
+    max-width: 500px;
+    width: calc(100vw - var(--padding-xl) * 2);
+    box-shadow: 0 5px 30px rgb(0 0 0 / var(--opacity-15, 0.15));
+    overflow: hidden;
+  }
+
+  .artist-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: modalSlideInTop var(--animation-speed, 0.3s) var(--animation-easing, ease) forwards;
+  }
+
+  .artist-dialog.dialog-closing {
+    animation: modalSlideOutTop var(--animation-speed, 0.3s) var(--animation-easing, ease) forwards;
+  }
+
+  .artist-dialog__close {
+    position: absolute;
+    top: var(--margin-sm, 12px);
+    right: var(--margin-sm, 12px);
+    z-index: var(--layer-raised, 10);
+    transition: transform 0.15s var(--animation-timing-bounce, ease);
+  }
+
+  .artist-dialog__close:active {
+    transform: scale(0.8);
+  }
+
+  .artist-dialog__content {
+    padding: var(--padding-2xl, 32px);
+    padding-top: calc(var(--padding-2xl, 32px) + var(--minimum-touch-target, 44px) / 2);
+  }
+
+  .artist-dialog__actions {
+    margin-top: var(--margin-lg, 24px);
+    padding-top: var(--padding-lg, 16px);
+    border-top: 1px solid var(--color-border, #e5e5e5);
+  }
+
+  .artist-dialog__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-xs, 8px);
+    text-decoration: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .artist-dialog {
+      position: fixed;
+      margin: auto 0 0 0;
+      max-width: 100%;
+      border-radius: var(--style-border-radius-popover, 12px) var(--style-border-radius-popover, 12px) 0 0;
+    }
+  }
+
+  @keyframes modalSlideInTop {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes modalSlideOutTop {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+  }
+{% endstylesheet %}
+

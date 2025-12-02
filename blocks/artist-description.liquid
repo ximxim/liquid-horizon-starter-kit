@@ -1,0 +1,166 @@
+{% doc %}
+  Theme editor block for rendering an artist description.
+  Used as a nested block within artist-card block.
+
+  @example
+  {% content_for 'block', type: 'artist-description', id: 'artist-description' %}
+{% enddoc %}
+
+{% liquid
+  assign artist = closest.artist | default: metaobject
+
+  unless artist
+    break
+  endunless
+
+  if artist.description.value == blank
+    break
+  endif
+%}
+
+<div
+  class="artist-description-block {{ block.settings.type_preset }}"
+  style="
+    --description-alignment: {{ block.settings.alignment }};
+    --description-color: {{ block.settings.color }};
+    --description-max-width: {{ block.settings.max_width }};
+    {% render 'spacing-style', settings: block.settings %}
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="artist-description-block__content">
+    {{ artist.description.value }}
+  </div>
+</div>
+
+{% stylesheet %}
+  .artist-description-block {
+    text-align: var(--description-alignment, left);
+  }
+
+  .artist-description-block__content {
+    color: var(--description-color, var(--color-foreground, inherit));
+    max-width: var(--description-max-width, none);
+    line-height: var(--line-height-body, 1.6);
+  }
+
+  .artist-description-block__content p {
+    margin: 0 0 var(--margin-sm, 8px);
+  }
+
+  .artist-description-block__content p:last-child {
+    margin-bottom: 0;
+  }
+
+  .artist-description-block__content a {
+    color: var(--color-primary, inherit);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .artist-description-block__content a:hover {
+    text-decoration: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.artist_description",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.typography"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:settings.preset",
+      "options": [
+        {
+          "value": "rte",
+          "label": "t:options.default"
+        },
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        }
+      ],
+      "default": "rte"
+    },
+    {
+      "type": "select",
+      "id": "color",
+      "label": "t:settings.color",
+      "options": [
+        {
+          "value": "var(--color-foreground)",
+          "label": "t:options.text"
+        },
+        {
+          "value": "var(--color-foreground-muted)",
+          "label": "t:options.muted"
+        }
+      ],
+      "default": "var(--color-foreground)"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "t:settings.alignment",
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "max_width",
+      "label": "t:settings.max_width",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.none"
+        },
+        {
+          "value": "var(--narrow-content-width)",
+          "label": "t:options.narrow"
+        },
+        {
+          "value": "var(--sidebar-width)",
+          "label": "t:options.normal"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.artist_description",
+      "category": "t:categories.artist"
+    }
+  ]
+}
+{% endschema %}
+

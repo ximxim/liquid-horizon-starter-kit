@@ -1,0 +1,51 @@
+{
+  "sections": {
+    "main": {
+      "type": "section",
+      "settings": {
+        "content_width": "content-center-aligned",
+        "color_scheme": "scheme-1",
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      },
+      "blocks": {
+        "artist-card": {
+          "type": "artist-card",
+          "settings": {
+            "layout": "horizontal",
+            "gap": 32
+          },
+          "blocks": {
+            "avatar": {
+              "type": "artist-avatar",
+              "settings": {
+                "size": "large",
+                "shape": "round",
+                "alignment": "flex-start"
+              }
+            },
+            "title": {
+              "type": "artist-title",
+              "settings": {
+                "heading_tag": "h1",
+                "type_preset": "h1",
+                "show_featured_badge": true,
+                "link_to_profile": false
+              }
+            },
+            "description": {
+              "type": "artist-description",
+              "settings": {
+                "type_preset": "rte"
+              }
+            }
+          },
+          "block_order": ["avatar", "title", "description"]
+        }
+      },
+      "block_order": ["artist-card"]
+    }
+  },
+  "order": ["main"]
+}
+

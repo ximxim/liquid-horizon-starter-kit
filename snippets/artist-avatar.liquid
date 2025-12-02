@@ -1,0 +1,94 @@
+{% doc %}
+  Renders an artist avatar image with customizable size and shape.
+
+  @param {metaobject} artist - The artist metaobject containing avatar field
+  @param {string} [size] - Avatar size: 'small' (40px), 'medium' (64px), 'large' (96px). Default: 'medium'
+  @param {string} [shape] - Avatar shape: 'round' or 'square'. Default: 'round'
+  @param {string} [class] - Additional CSS classes
+
+  @example
+  {% render 'artist-avatar', artist: artist, size: 'medium', shape: 'round' %}
+{% enddoc %}
+
+{% liquid
+  assign size = size | default: 'medium'
+  assign shape = shape | default: 'round'
+  assign additional_class = class | default: ''
+
+  case size
+    when 'small'
+      assign avatar_size = 40
+    when 'large'
+      assign avatar_size = 96
+    else
+      assign avatar_size = 64
+  endcase
+
+  # Pre-compute alt text to avoid complex filter chaining issues
+  assign artist_name = artist.name.value | default: nil
+  if artist_name
+    assign alt_text = artist_name
+  else
+    assign alt_text = 'artists.avatar_alt' | t
+  endif
+%}
+
+<div
+  class="artist-avatar artist-avatar--{{ size }} artist-avatar--{{ shape }} {{ additional_class }}"
+  style="--avatar-size: {{ avatar_size }}px;"
+>
+  {% if artist.avatar.value != blank %}
+    {%- assign avatar_url = artist.avatar.value | image_url: width: avatar_size, height: avatar_size, crop: 'center' -%}
+    {{ avatar_url | image_tag: class: 'artist-avatar__image', alt: alt_text, loading: 'lazy' }}
+  {% else %}
+    <div class="artist-avatar__placeholder" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="artist-avatar__placeholder-icon">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+      </svg>
+    </div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .artist-avatar {
+    --avatar-size: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: var(--color-background-secondary, #f5f5f5);
+  }
+
+  .artist-avatar--round {
+    border-radius: 50%;
+  }
+
+  .artist-avatar--square {
+    border-radius: var(--style-border-radius, 8px);
+  }
+
+  .artist-avatar__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .artist-avatar__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-foreground-muted, #999);
+  }
+
+  .artist-avatar__placeholder-icon {
+    width: 50%;
+    height: 50%;
+  }
+{% endstylesheet %}
+

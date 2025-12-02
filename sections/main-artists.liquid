@@ -1,0 +1,358 @@
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<section
+  class="section main-artists color-{{ section.settings.color_scheme }}"
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="page-width">
+    {% if section.settings.show_heading %}
+      <header class="main-artists__header">
+        <h1 class="main-artists__title {{ section.settings.heading_size }}">
+          {{ section.settings.heading | default: 'artists.title' | t }}
+        </h1>
+        {% if section.settings.description != blank %}
+          <div class="main-artists__description rte">
+            {{ section.settings.description }}
+          </div>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% paginate metaobjects.artist.values by section.settings.artists_per_page %}
+      {% if metaobjects.artist.values.size > 0 %}
+        <ul class="main-artists__grid" style="--artists-columns: {{ section.settings.columns }}; --artists-gap: {{ section.settings.gap }}px;">
+          {% for artist in metaobjects.artist.values %}
+            <li class="main-artists__item">
+              <a href="{{ artist.system.url }}" class="main-artists__link">
+                {% render 'artist-card',
+                  artist: artist,
+                  show_avatar: true,
+                  show_title: true,
+                  show_description: section.settings.show_description,
+                  avatar_size: section.settings.avatar_size,
+                  avatar_shape: section.settings.avatar_shape,
+                  show_featured_badge: true
+                %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if paginate.pages > 1 %}
+          <nav class="main-artists__pagination" aria-label="{{ 'content.pagination.nav_label' | t }}">
+            <ul class="pagination">
+              {% if paginate.previous %}
+                <li class="pagination__item">
+                  <a href="{{ paginate.previous.url }}" class="pagination__link pagination__link--prev" aria-label="{{ 'content.pagination.previous' | t }}">
+                    {{- 'icon-chevron-left.svg' | inline_asset_content -}}
+                    <span>{{ 'content.pagination.previous' | t }}</span>
+                  </a>
+                </li>
+              {% endif %}
+
+              {% for part in paginate.parts %}
+                <li class="pagination__item">
+                  {% if part.is_link %}
+                    <a href="{{ part.url }}" class="pagination__link" aria-label="{{ 'content.pagination.page' | t: page: part.title }}">
+                      {{ part.title }}
+                    </a>
+                  {% elsif part.title == paginate.current_page %}
+                    <span class="pagination__link pagination__link--current" aria-current="page">
+                      {{ part.title }}
+                    </span>
+                  {% else %}
+                    <span class="pagination__link pagination__link--ellipsis">{{ part.title }}</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+
+              {% if paginate.next %}
+                <li class="pagination__item">
+                  <a href="{{ paginate.next.url }}" class="pagination__link pagination__link--next" aria-label="{{ 'content.pagination.next' | t }}">
+                    <span>{{ 'content.pagination.next' | t }}</span>
+                    {{- 'icon-chevron-right.svg' | inline_asset_content -}}
+                  </a>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="main-artists__empty">
+          <p>{{ 'artists.no_artists' | t }}</p>
+        </div>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .main-artists {
+    container-type: inline-size;
+  }
+
+  .main-artists__header {
+    text-align: center;
+    margin-bottom: var(--margin-2xl, 48px);
+  }
+
+  .main-artists__title {
+    margin: 0 0 var(--margin-md, 16px);
+  }
+
+  .main-artists__description {
+    max-width: var(--narrow-content-width, 600px);
+    margin: 0 auto;
+    color: var(--color-foreground-muted, #666);
+  }
+
+  .main-artists__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--artists-columns, 1), 1fr);
+    gap: var(--artists-gap, 32px);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  @container (max-width: 749px) {
+    .main-artists__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .main-artists__item {
+    margin: 0;
+  }
+
+  .main-artists__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: var(--padding-lg, 24px);
+    border-radius: var(--style-border-radius, 12px);
+    background-color: var(--color-background-secondary, #f9f9f9);
+    transition: transform 0.2s var(--animation-easing, ease),
+                box-shadow 0.2s var(--animation-easing, ease);
+  }
+
+  .main-artists__link:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgb(0 0 0 / var(--opacity-10, 0.1));
+  }
+
+  .main-artists__link:focus-visible {
+    outline: var(--focus-outline-width, 2px) solid var(--focus-outline-color, currentColor);
+    outline-offset: var(--focus-outline-offset, 2px);
+  }
+
+  .main-artists__pagination {
+    margin-top: var(--margin-2xl, 48px);
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--gap-xs, 8px);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pagination__item {
+    margin: 0;
+  }
+
+  .pagination__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-xs, 8px);
+    padding: var(--padding-sm, 8px) var(--padding-md, 16px);
+    border-radius: var(--style-border-radius, 8px);
+    text-decoration: none;
+    color: var(--color-foreground, inherit);
+    transition: background-color 0.2s var(--animation-easing, ease);
+  }
+
+  .pagination__link:hover {
+    background-color: var(--color-background-secondary, #f5f5f5);
+  }
+
+  .pagination__link--current {
+    background-color: var(--color-foreground, #000);
+    color: var(--color-background, #fff);
+  }
+
+  .pagination__link--ellipsis {
+    padding: var(--padding-sm, 8px);
+    color: var(--color-foreground-muted, #999);
+  }
+
+  .pagination__link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .main-artists__empty {
+    text-align: center;
+    padding: var(--padding-2xl, 48px);
+    color: var(--color-foreground-muted, #666);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.main_artists",
+  "tag": "section",
+  "class": "main-artists-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "t:settings.show_heading",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Artists"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:settings.heading_size",
+      "options": [
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:settings.description"
+    },
+    {
+      "type": "header",
+      "content": "t:content.layout"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:settings.columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 16,
+      "max": 64,
+      "step": 8,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "artists_per_page",
+      "label": "t:settings.artists_per_page",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "t:content.artist_card"
+    },
+    {
+      "type": "select",
+      "id": "avatar_size",
+      "label": "t:settings.avatar_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:options.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.large"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "avatar_shape",
+      "label": "t:settings.avatar_shape",
+      "options": [
+        {
+          "value": "round",
+          "label": "t:options.round"
+        },
+        {
+          "value": "square",
+          "label": "t:options.square"
+        }
+      ],
+      "default": "round"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:settings.show_description",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.main_artists"
+    }
+  ]
+}
+{% endschema %}
+

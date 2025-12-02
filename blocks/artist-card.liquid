@@ -1,0 +1,162 @@
+{% doc %}
+  Composable artist card block that accepts nested blocks.
+  Merchants can reorder, add, or remove avatar, title, and description blocks.
+
+  @example
+  {% content_for 'block', type: 'artist-card', id: 'artist-card' %}
+{% enddoc %}
+
+{% liquid
+  assign artist = closest.artist | default: metaobject
+
+  unless artist
+    break
+  endunless
+%}
+
+<article
+  class="artist-card-block artist-card-block--{{ block.settings.layout }}"
+  style="
+    --card-gap: {{ block.settings.gap }}px;
+    --card-background: {{ block.settings.background_color }};
+    --card-border-radius: {{ block.settings.corner_radius }}px;
+    {% render 'spacing-style', settings: block.settings %}
+  "
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</article>
+
+{% stylesheet %}
+  .artist-card-block {
+    display: flex;
+    gap: var(--card-gap, 16px);
+    background-color: var(--card-background, transparent);
+    border-radius: var(--card-border-radius, 0);
+  }
+
+  .artist-card-block--horizontal {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .artist-card-block--vertical {
+    flex-direction: column;
+  }
+
+  .artist-card-block[style*="background-color"]:not([style*="transparent"]) {
+    padding: var(--padding-lg, 16px);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.artist_card",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "artist-avatar"
+    },
+    {
+      "type": "artist-title"
+    },
+    {
+      "type": "artist-description"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:settings.layout",
+      "options": [
+        {
+          "value": "horizontal",
+          "label": "t:options.horizontal"
+        },
+        {
+          "value": "vertical",
+          "label": "t:options.vertical"
+        }
+      ],
+      "default": "horizontal"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "alpha": true,
+      "default": "transparent"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "t:settings.corner_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.artist_card",
+      "category": "t:categories.artist",
+      "blocks": [
+        {
+          "type": "artist-avatar"
+        },
+        {
+          "type": "artist-title"
+        },
+        {
+          "type": "artist-description"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

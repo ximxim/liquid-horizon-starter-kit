@@ -1,0 +1,204 @@
+{% doc %}
+  Theme editor block for rendering an artist title/name.
+  Used as a nested block within artist-card block.
+
+  @example
+  {% content_for 'block', type: 'artist-title', id: 'artist-title' %}
+{% enddoc %}
+
+{% liquid
+  assign artist = closest.artist | default: metaobject
+
+  unless artist
+    break
+  endunless
+%}
+
+<div
+  class="artist-title-block"
+  style="
+    --title-alignment: {{ block.settings.alignment }};
+    --title-color: {{ block.settings.color }};
+    {% render 'spacing-style', settings: block.settings %}
+  "
+  {{ block.shopify_attributes }}
+>
+  <{{ block.settings.heading_tag }} class="artist-title-block__title {{ block.settings.type_preset }}">
+    {% if block.settings.link_to_profile and artist.system.url != blank %}
+      <a href="{{ artist.system.url }}" class="artist-title-block__link">
+        {{ artist.name.value | escape }}
+      </a>
+    {% else %}
+      {{ artist.name.value | escape }}
+    {% endif %}
+
+    {% if block.settings.show_featured_badge and artist.featured.value == true %}
+      <span class="artist-title-block__badge" aria-label="{{ 'artists.featured' | t }}">
+        ⭐
+      </span>
+    {% endif %}
+  </{{ block.settings.heading_tag }}>
+</div>
+
+{% stylesheet %}
+  .artist-title-block {
+    text-align: var(--title-alignment, left);
+  }
+
+  .artist-title-block__title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-xs, 8px);
+    color: var(--title-color, var(--color-foreground-heading, inherit));
+  }
+
+  .artist-title-block__link {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.2s var(--animation-easing, ease);
+  }
+
+  .artist-title-block__link:hover {
+    opacity: 0.8;
+  }
+
+  .artist-title-block__badge {
+    font-size: 0.8em;
+    line-height: 1;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.artist_title",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "link_to_profile",
+      "label": "t:settings.link_to_profile",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_featured_badge",
+      "label": "t:settings.show_featured_badge",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:content.typography"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:settings.heading_tag",
+      "options": [
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "h3",
+          "label": "H3"
+        },
+        {
+          "value": "h4",
+          "label": "H4"
+        },
+        {
+          "value": "p",
+          "label": "t:options.paragraph"
+        }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "select",
+      "id": "type_preset",
+      "label": "t:settings.preset",
+      "options": [
+        {
+          "value": "h1",
+          "label": "t:options.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.h3"
+        },
+        {
+          "value": "h4",
+          "label": "t:options.h4"
+        },
+        {
+          "value": "paragraph",
+          "label": "t:options.paragraph"
+        }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "select",
+      "id": "color",
+      "label": "t:settings.color",
+      "options": [
+        {
+          "value": "var(--color-foreground)",
+          "label": "t:options.text"
+        },
+        {
+          "value": "var(--color-foreground-heading)",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "var(--color-primary)",
+          "label": "t:options.link"
+        }
+      ],
+      "default": "var(--color-foreground-heading)"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "t:settings.alignment",
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.artist_title",
+      "category": "t:categories.artist"
+    }
+  ]
+}
+{% endschema %}
+

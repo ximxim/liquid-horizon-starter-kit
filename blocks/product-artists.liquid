@@ -1,0 +1,208 @@
+{% doc %}
+  Renders artist avatars for a product, linked via the artists metafield.
+  Clicking an avatar opens a dialog with artist details.
+
+  @example
+  {% content_for 'block', type: 'product-artists', id: 'product-artists' %}
+{% enddoc %}
+
+{% liquid
+  assign artists = closest.product.metafields.custom.artists.value
+  assign avatar_size = block.settings.avatar_size
+  assign avatar_shape = block.settings.avatar_shape
+
+  if artists == blank or artists.size == 0
+    break
+  endif
+%}
+
+<div
+  class="product-artists"
+  style="
+    --avatar-gap: {{ block.settings.gap }}px;
+    {% render 'spacing-style', settings: block.settings %}
+  "
+  {{ block.shopify_attributes }}
+>
+  {% if block.settings.show_heading and block.settings.heading != blank %}
+    <h4 class="product-artists__heading">
+      {{ block.settings.heading }}
+    </h4>
+  {% endif %}
+
+  <div class="product-artists__list">
+    {% for artist in artists %}
+      {% assign dialog_id = 'ArtistDialog-' | append: artist.system.id | append: '-' | append: block.id %}
+
+      <button
+        type="button"
+        class="product-artists__trigger button-unstyled"
+        aria-label="{{ 'artists.view_artist' | t: name: artist.name.value }}"
+        onclick="document.getElementById('{{ dialog_id }}').showDialog()"
+      >
+        {% render 'artist-avatar',
+          artist: artist,
+          size: avatar_size,
+          shape: avatar_shape
+        %}
+      </button>
+
+      {% render 'artist-dialog',
+        artist: artist,
+        dialog_id: dialog_id,
+        avatar_size: 'large',
+        avatar_shape: avatar_shape
+      %}
+    {% endfor %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .product-artists {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm, 12px);
+  }
+
+  .product-artists__heading {
+    margin: 0;
+    font-size: var(--font-size--sm, 0.875rem);
+    font-weight: var(--font-weight-body, 400);
+    color: var(--color-foreground-muted, #666);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .product-artists__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--avatar-gap, 12px);
+    align-items: center;
+  }
+
+  .product-artists__trigger {
+    cursor: pointer;
+    border-radius: 50%;
+    transition: transform 0.2s var(--animation-easing, ease),
+                box-shadow 0.2s var(--animation-easing, ease);
+  }
+
+  .product-artists__trigger:hover {
+    transform: scale(1.05);
+  }
+
+  .product-artists__trigger:focus-visible {
+    outline: var(--focus-outline-width, 2px) solid var(--focus-outline-color, currentColor);
+    outline-offset: var(--focus-outline-offset, 2px);
+  }
+
+  .product-artists__trigger:active {
+    transform: scale(0.95);
+  }
+
+  .product-artists__trigger .artist-avatar--square {
+    border-radius: var(--style-border-radius, 8px);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_artists",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "t:settings.show_heading",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Artists"
+    },
+    {
+      "type": "header",
+      "content": "t:content.avatar"
+    },
+    {
+      "type": "select",
+      "id": "avatar_size",
+      "label": "t:settings.size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:options.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "avatar_shape",
+      "label": "t:settings.shape",
+      "options": [
+        {
+          "value": "round",
+          "label": "t:options.round"
+        },
+        {
+          "value": "square",
+          "label": "t:options.square"
+        }
+      ],
+      "default": "round"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 4,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_artists",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}
+
