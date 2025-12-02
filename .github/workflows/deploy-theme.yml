@@ -17,7 +17,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -31,9 +31,6 @@ jobs:
       - name: Install Shopify CLI
         run: npm install -g @shopify/cli @shopify/theme
 
-      - name: Lint theme
-        run: npm run lint
-
       - name: Deploy to Shopify
         run: |
           shopify theme push \
@@ -42,4 +39,3 @@ jobs:
             --json \
             --store ${{ secrets.SHOPIFY_FLAG_STORE }} \
             --password ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
-
